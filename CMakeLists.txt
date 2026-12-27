@@ -19,6 +19,7 @@ if(_is_multi_config)
     endforeach()
 endif()
 
+option(SSE2NEON_INSTALL_PKGCONFIG "Install pkg-config file" ON)
 option(SSE2NEON_BUILD_TESTS "Build sse2neon test suite" OFF)
 option(SSE2NEON_BUILD_FUZZER "Build libFuzzer target (requires Clang)" OFF)
 option(SSE2NEON_ENABLE_INTERNAL_CHECKS "Register internal library checks" OFF)
@@ -76,6 +77,40 @@ install(FILES
     "${CMAKE_CURRENT_BINARY_DIR}/Sse2NeonConfigVersion.cmake"
     DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/Sse2Neon"
 )
+
+if(SSE2NEON_INSTALL_PKGCONFIG)
+    # Header-only library: pkg-config carries only the include directory,
+    # there is nothing to link against.
+    set(_sse2neon_pkgconfig_install_dir "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+    if(IS_ABSOLUTE "${_sse2neon_pkgconfig_install_dir}")
+        set(_sse2neon_pcfile_dir "${_sse2neon_pkgconfig_install_dir}")
+    else()
+        set(_sse2neon_pcfile_dir
+            "${CMAKE_INSTALL_PREFIX}/${_sse2neon_pkgconfig_install_dir}")
+    endif()
+    file(RELATIVE_PATH _sse2neon_prefix_rel
+        "${_sse2neon_pcfile_dir}" "${CMAKE_INSTALL_PREFIX}")
+    string(REGEX REPLACE "/$" "" _sse2neon_prefix_rel "${_sse2neon_prefix_rel}")
+    set(prefix "\${pcfiledir}/${_sse2neon_prefix_rel}")
+    if(IS_ABSOLUTE "${CMAKE_INSTALL_BINDIR}")
+        set(exec_prefix "${CMAKE_INSTALL_BINDIR}")
+    else()
+        set(exec_prefix "\${prefix}/${CMAKE_INSTALL_BINDIR}")
+    endif()
+    if(IS_ABSOLUTE "${CMAKE_INSTALL_INCLUDEDIR}")
+        set(includedir "${CMAKE_INSTALL_INCLUDEDIR}")
+    else()
+        set(includedir "\${prefix}/${CMAKE_INSTALL_INCLUDEDIR}")
+    endif()
+    configure_file(
+        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/sse2neon.pc.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/sse2neon.pc"
+        @ONLY
+    )
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/sse2neon.pc"
+        DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
+    )
+endif()
 
 include(CTest)
 if(BUILD_TESTING AND (SSE2NEON_BUILD_TESTS OR SSE2NEON_BUILD_FUZZER))

@@ -1,0 +1,10 @@
+# sse2neon installed pkg-config file
+
+prefix=@prefix@
+exec_prefix=@exec_prefix@
+includedir=@includedir@
+
+Name: sse2neon
+Description: A translator from Intel SSE intrinsics to Arm/Aarch64 NEON implementation
+Version: @PROJECT_VERSION@
+Cflags: -I${includedir}
