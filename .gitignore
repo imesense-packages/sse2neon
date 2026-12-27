@@ -3,6 +3,7 @@
 *.pch
 tests/*.d
 tests/main
+build*/
 gcc-arm-*
 .vs/
 Debug/
